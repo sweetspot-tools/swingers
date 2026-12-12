@@ -1,0 +1,53 @@
+{
+  "id": "swingers",
+  "name": "Swingers",
+  "description": "Converts MIDI drum parts between drum maps through General MIDI, as a plug-in and as a standalone app",
+  "image": "https://raw.githubusercontent.com/sweetspot-tools/.github/main/profile/images/swingers-compact.png",
+  "assets": [
+    {
+      "platform": "linux",
+      "format": "vst3",
+      "pattern": "swingers-*-linux-vst3.zip"
+    },
+    {
+      "platform": "linux",
+      "format": "clap",
+      "pattern": "swingers-*-linux-clap.zip"
+    },
+    {
+      "platform": "linux",
+      "format": "standalone",
+      "pattern": "swingers-*-linux-standalone.zip"
+    },
+    {
+      "platform": "windows",
+      "format": "vst3",
+      "pattern": "swingers-*-windows-vst3.zip"
+    },
+    {
+      "platform": "windows",
+      "format": "clap",
+      "pattern": "swingers-*-windows-clap.zip"
+    },
+    {
+      "platform": "windows",
+      "format": "standalone",
+      "pattern": "swingers-*-windows-standalone.zip"
+    },
+    {
+      "platform": "macos",
+      "format": "vst3",
+      "pattern": "swingers-*-macos-vst3.zip"
+    },
+    {
+      "platform": "macos",
+      "format": "clap",
+      "pattern": "swingers-*-macos-clap.zip"
+    },
+    {
+      "platform": "macos",
+      "format": "standalone",
+      "pattern": "swingers-*-macos-standalone.zip"
+    }
+  ]
+}
