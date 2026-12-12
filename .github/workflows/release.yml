@@ -1,0 +1,80 @@
+name: release
+# Tag vMAJOR.MINOR.PATCH on master: builds VST3, CLAP and standalone on Linux, Windows and macOS, and publishes
+# swingers-<version>-<platform>-<format>.zip, the names the Sweetspot Center expects.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches the project version
+        run: grep -q "^project(Swingers VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, platform: linux, python: python3, standalone: Swingers }
+          - { os: windows-2022, platform: windows, python: python, standalone: Swingers.exe }
+          - { os: macos-latest, platform: macos, python: python3, standalone: Swingers.app }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev \
+            libxrender-dev libgl1-mesa-dev
+      - name: Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ runner.os != 'Windows' && '-G Ninja' || '' }}
+      - name: Build
+        run: cmake --build build --config Release --parallel --target Swingers_VST3 Swingers_CLAP Swingers_Standalone
+      - name: Pack
+        shell: bash
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          artefacts=build/Swingers_artefacts/Release
+          mkdir -p dist
+          ${{ matrix.python }} tools/pack_zip.py "dist/swingers-$version-${{ matrix.platform }}-vst3.zip" "$artefacts/VST3/Swingers.vst3"
+          ${{ matrix.python }} tools/pack_zip.py "dist/swingers-$version-${{ matrix.platform }}-clap.zip" "$artefacts/CLAP/Swingers.clap"
+          ${{ matrix.python }} tools/pack_zip.py "dist/swingers-$version-${{ matrix.platform }}-standalone.zip" "$artefacts/Standalone/${{ matrix.standalone }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.platform }}
+          path: dist/*.zip
+  collect:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/*.zip
+  publish:
+    needs: collect
+    permissions:
+      contents: write
+    uses: sweetspot-tools/sweetspot-center/.github/workflows/release.yml@master
+    with:
+      tag: ${{ github.ref_name }}
+      artifact-name: release-files
+    secrets:
+      CENTER_DISPATCH_TOKEN: ${{ secrets.CENTER_DISPATCH_TOKEN }}
