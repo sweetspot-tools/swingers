@@ -77,6 +77,10 @@ Lo standalone aggiunge la barra *Open MIDI → Convert → Save* e un resoconto:
 
 ![Standalone](docs/screenshots/standalone.png)
 
+## Installazione
+
+Quando sarà pubblicata una release, [Sweetspot Center](https://github.com/sweetspot-tools/sweetspot-center) installerà e aggiornerà Swingers (VST3, CLAP e standalone).
+
 ## Compilazione
 
 Richiede CMake 3.22+, Ninja, un compilatore C++20 e le dipendenze di JUCE per la piattaforma (su Linux: ALSA, freetype, X11 e relative librerie di sviluppo; vedi la documentazione di JUCE). Le librerie sono submodule in `vendors/`, fissati: JUCE 8.0.4, Catch2 v3.5.2, clap-juce-extensions.
